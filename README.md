@@ -46,7 +46,7 @@ This guide assumes you have already set up a SageMaker Studio environment as des
 
 Note: Make sure you have the necessary permissions and quotas set up in your AWS account to use Amazon Bedrock and SageMaker services as described in the blog post.
 
-## Run locally on Mac or on AWS
+## Run locally or on AWS
 
 One entry point, [`run.py`](run.py), covers both modes (the notebook is unchanged). `--local` runs everything on Apple Silicon; without it, the steps run on AWS:
 
@@ -68,7 +68,7 @@ uv run run.py selftest                # offline checks: parser, chunker, mode di
 
 # Local (Apple Silicon)
 uv run run.py corpus --local          # download eCFR XML to data/raw/, write data/corpus_{train,val}.jsonl
-uv run run.py generate --local        # MLX Qwen3-4B -> data/pairs_{train,val}.jsonl (~28 min on an M5, resumable)
+uv run run.py generate --local        # MLX Qwen3-4B -> data/pairs_{train,val}.jsonl (resumable)
 uv run run.py train --local           # fine-tune on MPS -> models/bge-base-en-v1.5-hipaa/ (refuses to overwrite trained weights)
 uv run run.py eval --local            # all models x both corpora x seq 256/512 -> results/metrics.json
 uv run run.py beir --local            # BEIR SciFact check -> results/beir_scifact.json

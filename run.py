@@ -3,14 +3,14 @@
 # dependencies = [
 #   "mlx-lm>=0.28; sys_platform == 'darwin'",
 #   "boto3>=1.40",
-#   "sentence-transformers>=5.1",
+#   "sentence-transformers>=6.0",
 #   "torch>=2.8",
 #   "transformers>=4.56",
 #   "accelerate>=1.10",
 #   "datasets>=4.0",
 # ]
 # ///
-"""Domain embedding fine-tuning (port of finetune-bge-embeddings.ipynb), local on a Mac or on AWS.
+"""Domain embedding fine-tuning (port of finetune-bge-embeddings.ipynb), locally (Apple Silicon) or on AWS.
 
 Steps (run in order, or `all`); add --local to run on this machine, omit it for AWS:
   corpus    download HIPAA regulation text from eCFR, chunk it (train/val = different documents)   [same in both]
@@ -47,7 +47,7 @@ LLM = "mlx-community/Qwen3-4B-Instruct-2507-4bit"  # Apache-2.0
 BEDROCK_LLM = "amazon.nova-lite-v1:0"
 # Hugging Face PyTorch training DLC (py312 like this script); account 763104351884 serves most regions.
 HF_DLC = "763104351884.dkr.ecr.{region}.amazonaws.com/huggingface-pytorch-training:2.9.0-transformers5.3.0-gpu-py312-cu130-ubuntu22.04"
-JOB_REQUIREMENTS = "sentence-transformers>=5.1\ndatasets>=4.0\naccelerate>=1.10\n"  # DLC already has torch + transformers
+JOB_REQUIREMENTS = "sentence-transformers>=6.0\ndatasets>=4.0\naccelerate>=1.10\n"  # DLC already has torch + transformers
 JOB_STEPS = "train,eval,beir"
 DATA_FILES = ("corpus_train.jsonl", "corpus_val.jsonl", "pairs_train.jsonl", "pairs_val.jsonl")
 HF_MODEL_REPO, HF_DATASET_REPO = "SolvrenAI/bge-base-en-v1.5-hipaa", "SolvrenAI/hipaa-retrieval-pairs"
@@ -240,7 +240,7 @@ def step_train(a, mode):
     train_model(a.model or BASE_MODEL, max_steps=a.max_steps)
 
 
-def train_model(base_model, epochs=4, batch_size=8, lr=2e-5, max_steps=-1):  # small batch: 16 GB Mac shared with MLX jobs
+def train_model(base_model, epochs=4, batch_size=8, lr=2e-5, max_steps=-1):  # small batch keeps memory low
     import torch
     from datasets import Dataset
     from sentence_transformers import SentenceTransformer, SentenceTransformerTrainer, SentenceTransformerTrainingArguments
